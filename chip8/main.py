@@ -62,6 +62,8 @@ class EmulatorWindow:
 
     def _update(self) -> None:
         self._cpu_callback = None
+        # Settle overdue ticks before the ROM reads or writes a timer.
+        self._advance_timers()
         try:
             for _ in range(INSTRUCTIONS_PER_UPDATE):
                 self._cpu.step()
@@ -83,11 +85,16 @@ class EmulatorWindow:
         self._timer_callback = None
         if self._exit_code:
             return
-        self._cpu.tick_timers(self._timer_clock.ticks_due(monotonic_ns()))
+        self._advance_timers()
         self._show_sound(self._cpu.sound_timer > 0)
         self._timer_callback = self._root.after(
             TIMER_POLL_MS, self._update_timers
         )
+
+    def _advance_timers(self) -> None:
+        ticks = self._timer_clock.ticks_due(monotonic_ns())
+        if ticks:
+            self._cpu.tick_timers(ticks)
 
     def _on_destroy(self, event: tk.Event) -> None:
         if event.widget is self._root:
