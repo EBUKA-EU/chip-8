@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. Stage 1 provides memory, the hexadecimal font, and resettable CPU state.
+A Python project for Programming for AI Assignment 2, Question 3. Stage 2 adds binary ROM loading to the existing memory and CPU state.
 
 ## Planned project structure
 

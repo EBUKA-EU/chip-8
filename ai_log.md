@@ -18,3 +18,11 @@
 - **Design decision** — The stack holds up to sixteen return addresses. Its pointer is computed from the number of saved addresses so it stays in sync after pushes and pops.
 - **Verification** — `py -3.13 -m unittest discover -s tests -v` passed all five tests. The tests cover the initial memory image, byte access boundaries, initial CPU state, reset, and stack order and limits. The initial run exposed no implementation errors.
 - **Discussion points** — The font is a set of sprite rows stored as bytes. The program counter starts where a ROM will later be loaded. When subroutines are implemented, the stack will save where execution should resume after each call.
+
+## Stage 2 — ROM Loading
+
+- **Major prompt** — Review Stage 1 and its results, implement only the next stage, test it, and stop for approval.
+- **Starting point** — The working tree was clean and all five Stage 1 tests passed again.
+- **Implementation** — Added `Memory.load_rom(path)`. It reads up to one byte beyond the 3,584-byte capacity to detect oversized files. Valid loads replace program RAM starting at `0x200`, zero the unused tail, and preserve lower memory. Failed loads leave RAM intact. Binary files can include data bytes, so the loader accepts odd lengths.
+- **AI-generated test issue** — The initial tests used `TemporaryDirectory`. In this Windows sandbox, file creation inside those directories and directory cleanup raised `PermissionError`. Moving the directories into the workspace produced the same error. Switching to individual named temporary files in the test directory, closed before reopening and removed after each test, fixed the fixtures. The leftover directories from both failed runs were removed.
+- **Verification** — `py -3.13 -m unittest discover -s tests -v` passed all nine tests. The four new tests cover placement, preservation of lower RAM, exact capacity, shorter reloads, and invalid paths and sizes.

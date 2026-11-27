@@ -1,7 +1,10 @@
-"""Define CHIP-8 RAM and its built-in hexadecimal font."""
+"""Manage CHIP-8 RAM, its built-in font, and ROM loading."""
+
+from pathlib import Path
 
 MEMORY_SIZE = 4096
 PROGRAM_START = 0x200
+MAX_ROM_SIZE = MEMORY_SIZE - PROGRAM_START
 FONT_START = 0x050
 
 # Each glyph has five rows. The high bits of each byte describe the
@@ -37,6 +40,27 @@ class Memory:
         """Clear RAM and restore the font at addresses 0x050 through 0x09F."""
         self._data = bytearray(MEMORY_SIZE)
         self._data[FONT_START:FONT_START + len(FONT)] = FONT
+
+    def load_rom(self, path: str | Path) -> None:
+        """Load the binary ROM at path into RAM starting at 0x200.
+
+        Clear the rest of program memory after a successful load. Raise
+        OSError if the file cannot be opened or read, or ValueError if
+        the file is empty or exceeds the available space. Leave RAM
+        untouched if opening, reading, or validation fails.
+        """
+        rom_path = Path(path)
+        with rom_path.open("rb") as rom_file:
+            # One extra byte is enough to detect a file too large for RAM.
+            rom = rom_file.read(MAX_ROM_SIZE + 1)
+
+        if not rom:
+            raise ValueError(f"ROM is empty: {rom_path}")
+        if len(rom) > MAX_ROM_SIZE:
+            raise ValueError(f"ROM exceeds {MAX_ROM_SIZE} bytes: {rom_path}")
+
+        # Replace the whole program region so a shorter ROM leaves no old data.
+        self._data[PROGRAM_START:] = rom.ljust(MAX_ROM_SIZE, b"\x00")
 
     def read_byte(self, address: int) -> int:
         """Return the byte at address, or raise IndexError outside RAM."""
