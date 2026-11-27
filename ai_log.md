@@ -66,3 +66,11 @@
 - **Implementation** — Bound Tk key presses and releases to the 16-key layout. Losing focus clears the keypad state so a key released in another window cannot remain stuck. The on-screen label follows the sound timer.
 - **Design decision** — A separate Tk callback polls a monotonic clock. The clock computes whole 60 Hz ticks from elapsed nanoseconds and returns the ticks that have not yet been applied. Delayed callbacks can apply several ticks together, and both counters stop at zero.
 - **Verification** — All 31 unit tests passed. A live Tk smoke test ran a short instruction sequence that initialized both timers and waited in `FX0A`. Synthetic key events confirmed that pressing X held key 0, releasing it resumed execution, and focus loss cleared a held key. Both timers counted down during the key wait and the sound label switched from on to off at expiry.
+
+## Stage 8 — Full Verification
+
+- **Major prompt** — Review Stage 7 and its results, verify the required ROMs and a public-domain game, document the results, and stop for approval.
+- **Starting point** — All 31 unit tests passed again.
+- **AI-generated shutdown issue** — The first GUI run opened successive windows in one Python process and exposed Tk errors for CPU and timer callbacks queued by windows that had already closed. The window now tracks both callback IDs and cancels them when the root is destroyed. The four-window retest completed without those errors.
+- **Test ROM results** — IBM logo, Corax+, and Flags all reached their final self-jumps at `0x228`, `0x584`, and `0x550`. A live GUI check compared all 2,048 display pixels and their corresponding Tk image samples with each upstream screenshot and confirmed stable output. [Timendus CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite)
+- **Game result** — Downloaded tinaun's CC0 game *down8*. The first test sampled the title during its draw sequence, so the retest waited for the title and help screens before sending input. Synthetic Tk key events advanced from title to help to gameplay with W. A and D moved the player left and right, with X changing from 19 to 17 to 20 in the successful run. The ROM remains under the Git-ignored `roms/` directory. [CHIP-8 Community Archive](https://github.com/JohnEarnest/chip8Archive)

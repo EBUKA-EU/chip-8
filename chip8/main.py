@@ -50,9 +50,10 @@ class EmulatorWindow:
         root.bind("<KeyPress>", self._on_key_press)
         root.bind("<KeyRelease>", self._on_key_release)
         root.bind("<FocusOut>", self._on_focus_out)
+        root.bind("<Destroy>", self._on_destroy)
         self._render()
-        root.after(0, self._update_timers)
-        root.after(0, self._update)
+        self._timer_callback: str | None = root.after(0, self._update_timers)
+        self._cpu_callback: str | None = root.after(0, self._update)
 
     def run(self) -> int:
         """Run the Tk event loop and return the emulator exit status."""
@@ -60,6 +61,7 @@ class EmulatorWindow:
         return self._exit_code
 
     def _update(self) -> None:
+        self._cpu_callback = None
         try:
             for _ in range(INSTRUCTIONS_PER_UPDATE):
                 self._cpu.step()
@@ -75,14 +77,25 @@ class EmulatorWindow:
         self._render()
         self._show_sound(self._cpu.sound_timer > 0)
         # Yield to Tk between batches so window events can be processed.
-        self._root.after(UPDATE_INTERVAL_MS, self._update)
+        self._cpu_callback = self._root.after(UPDATE_INTERVAL_MS, self._update)
 
     def _update_timers(self) -> None:
+        self._timer_callback = None
         if self._exit_code:
             return
         self._cpu.tick_timers(self._timer_clock.ticks_due(monotonic_ns()))
         self._show_sound(self._cpu.sound_timer > 0)
-        self._root.after(TIMER_POLL_MS, self._update_timers)
+        self._timer_callback = self._root.after(
+            TIMER_POLL_MS, self._update_timers
+        )
+
+    def _on_destroy(self, event: tk.Event) -> None:
+        if event.widget is self._root:
+            # Tk removes Python callbacks on destruction. Cancel their queued
+            # Tcl jobs too so they cannot fire in a later event loop.
+            for callback in (self._cpu_callback, self._timer_callback):
+                if callback is not None:
+                    self._root.after_cancel(callback)
 
     def _show_sound(self, active: bool) -> None:
         if active != self._sound_active:

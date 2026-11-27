@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. Stage 7 runs ROMs in a scaled Tkinter window with keyboard controls and 60 Hz timers.
+A Python project for Programming for AI Assignment 2, Question 3. It runs ROMs in a scaled Tkinter window with keyboard controls and 60 Hz timers.
 
 ## Planned project structure
 
@@ -52,7 +52,21 @@ Run the automated tests from the repository root.
 py -3.13 -m unittest discover -s tests -v
 ```
 
+## ROM verification
+
+Save the linked ROM files under `roms/` and run these commands from the repository root. Close each window before launching the next.
+
+| ROM | Launch command | Verified result |
+| --- | --- | --- |
+| [IBM logo](https://github.com/Timendus/chip8-test-suite#ibm-logo) | `py -3.13 -m chip8.main roms/2-ibm-logo.ch8` | Logo matched the reference image. |
+| [Corax+](https://github.com/Timendus/chip8-test-suite#corax-opcode-test) | `py -3.13 -m chip8.main "roms/3-corax+.ch8"` | Opcode results matched the reference image. |
+| [Flags](https://github.com/Timendus/chip8-test-suite#flags-test) | `py -3.13 -m chip8.main roms/4-flags.ch8` | Flag results matched the reference image. |
+| [down8 ROM](https://github.com/JohnEarnest/chip8Archive/blob/master/roms/down8.ch8) | `py -3.13 -m chip8.main roms/down8.ch8` | Title, help, falling gameplay, and left/right movement verified. |
+
+To play *down8*, press and release **W** on the title screen, then press and release **W** again on the help screen. Use **A** and **D** to steer. The game is by tinaun and is distributed under CC0 through the archive. [CHIP-8 Community Archive](https://github.com/JohnEarnest/chip8Archive)
+
 ## Compatibility
+
 
 - The VIP-style defaults use `VY` as the shift source, clear `VF` after OR, AND, and XOR, advance `I` after `FX55` and `FX65`, and use `V0` as the offset for `BNNN`. Sprite origins wrap into the display and sprites clip at the right and bottom edges. [CHIP-8 compatibility reference](https://chip-8.github.io/extensions/#chip-8)
 - `FX0A` waits for a fresh key press and its release. Draws are immediate.
