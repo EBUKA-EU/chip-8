@@ -1,8 +1,9 @@
-"""Verify CHIP-8 initialization, reset, and stack behaviour."""
+"""Verify CHIP-8 state, stack operations, and instruction stepping."""
 
 import unittest
+from unittest.mock import patch
 
-from chip8.cpu import CPU
+from chip8.cpu import CPU, DecodedOpcode
 from chip8.memory import Memory
 
 
@@ -87,3 +88,56 @@ class CPUTests(unittest.TestCase):
         self.assertEqual(cpu.stack_pointer, 0)
         with self.assertRaises(IndexError):
             cpu.pop_return_address()
+
+    def test_step_fetches_and_decodes_consecutive_opcodes(self) -> None:
+        """Send each big-endian opcode and its fields to the execution hook."""
+        cpu = CPU()
+        for address, value in enumerate(bytes.fromhex("DA B5 6C 2F"), 0x200):
+            cpu.memory.write_byte(address, value)
+
+        with patch.object(cpu, "_execute") as execute:
+            cpu.step()
+            execute.assert_called_once_with(
+                DecodedOpcode(0xDAB5, 0xD, 0xA, 0xB, 5, 0xB5, 0xAB5)
+            )
+            self.assertEqual(cpu.program_counter, 0x202)
+            execute.reset_mock()
+
+            cpu.step()
+            execute.assert_called_once_with(
+                DecodedOpcode(0x6C2F, 6, 0xC, 2, 0xF, 0x2F, 0xC2F)
+            )
+            self.assertEqual(cpu.program_counter, 0x204)
+
+    def test_step_allows_handler_to_change_program_counter(self) -> None:
+        """Expose the next sequential address and retain a handler's jump."""
+        cpu = CPU()
+
+        def execute_jump(instruction: DecodedOpcode) -> None:
+            self.assertEqual(instruction.opcode, 0x1234)
+            self.assertEqual(cpu.program_counter, 0x202)
+            cpu.program_counter = instruction.nnn
+
+        cpu.memory.write_byte(0x200, 0x12)
+        cpu.memory.write_byte(0x201, 0x34)
+        with patch.object(cpu, "_execute", side_effect=execute_jump):
+            cpu.step()
+        self.assertEqual(cpu.program_counter, 0x234)
+
+    def test_step_preserves_pc_on_unsupported_opcode(self) -> None:
+        """Report the unsupported opcode and preserve the faulting address."""
+        cpu = CPU()
+        cpu.memory.write_byte(0x200, 0xFF)
+        cpu.memory.write_byte(0x201, 0xFF)
+
+        with self.assertRaisesRegex(NotImplementedError, "0xffff"):
+            cpu.step()
+        self.assertEqual(cpu.program_counter, 0x200)
+
+    def test_step_rejects_fetch_past_end_of_ram(self) -> None:
+        """An incomplete two-byte fetch leaves the PC at the first byte."""
+        cpu = CPU()
+        cpu.program_counter = 0xFFF
+        with self.assertRaisesRegex(IndexError, "0x1000"):
+            cpu.step()
+        self.assertEqual(cpu.program_counter, 0xFFF)

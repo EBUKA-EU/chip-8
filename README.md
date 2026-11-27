@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. Stage 2 adds binary ROM loading to the existing memory and CPU state.
+A Python project for Programming for AI Assignment 2, Question 3. Stage 3 adds headless instruction fetching, decoding, and dispatch. The first instruction handlers arrive in Stage 4.
 
 ## Planned project structure
 

@@ -26,3 +26,11 @@
 - **Implementation** — Added `Memory.load_rom(path)`. It reads up to one byte beyond the 3,584-byte capacity to detect oversized files. Valid loads replace program RAM starting at `0x200`, zero the unused tail, and preserve lower memory. Failed loads leave RAM intact. Binary files can include data bytes, so the loader accepts odd lengths.
 - **AI-generated test issue** — The initial tests used `TemporaryDirectory`. In this Windows sandbox, file creation inside those directories and directory cleanup raised `PermissionError`. Moving the directories into the workspace produced the same error. Switching to individual named temporary files in the test directory, closed before reopening and removed after each test, fixed the fixtures. The leftover directories from both failed runs were removed.
 - **Verification** — `py -3.13 -m unittest discover -s tests -v` passed all nine tests. The four new tests cover placement, preservation of lower RAM, exact capacity, shorter reloads, and invalid paths and sizes.
+
+## Stage 3 — Fetch, Decode, and Execute
+
+- **Major prompt** — Review Stage 2 and its results, implement and test the next stage, and stop for approval.
+- **Starting point** — The working tree was clean and all nine Stage 2 tests passed again.
+- **Implementation** — Added a headless `CPU.step()` that reads two bytes, combines them high byte first, extracts the opcode family and operand fields, and dispatches the decoded instruction. The execution hook reports an unsupported opcode until instruction handlers are added in Stage 4.
+- **Design decision** — Advance the PC by two before dispatch so a handler can use that value as a return address or replace it with a jump target. An incomplete fetch or an unsupported opcode leaves the PC at the faulting instruction for debugging.
+- **Verification** — `py -3.13 -m unittest discover -s tests -v` passed all 13 tests. Four new tests check sequential fetches and decoded fields, a simulated handler that changes the PC, unsupported opcodes, and a fetch beyond RAM. The Stage 3 tests exposed no AI implementation errors.
