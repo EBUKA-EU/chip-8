@@ -4,3 +4,4 @@ __pycache__/
 .coverage
 /roms/
 /chip8/roms/
+.vscode/
