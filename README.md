@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. It runs ROMs in a scaled Tkinter window with keyboard controls and 60 Hz timers.
+A Python project that runs ROMs in a scaled Tkinter window with keyboard controls and 60 Hz timers.
 
 ## Project structure
 
@@ -104,13 +104,6 @@ ai_log.md
 ```
 
 From the extracted archive root, run `py -3.13 -m chip8.main chip8/roms/2-ibm-logo.ch8`. Both launch commands are in the opening comments of `chip8/main.py`.
-
-## Question 3 video walkthrough
-
-1. **Research and understanding.** Open `chip8_notes.md` and point out RAM, the ROM start at `0x200`, the font, V registers, `I`, PC, stack, keypad, display, and timers. In `CPU.step()`, show how bytes `6A 2F` form `0x6A2F`, then mask and shift to extract `X` and `NN`.
-2. **Instruction examples.** Show `6XNN` writing `0x2F` into `VA`. In `DXYN`, point out how `I` locates the sprite bytes and how XOR can erase a lit pixel and set `VF`. In `8XY4`, show that 250 + 10 stores 4 and sets `VF` to 1 when `VX` is a different register from `VF`.
-3. **Implementation and testing.** Run all four ROMs. Show the IBM logo, the Corax+ opcode results and Flags results, then start *down8* and steer left and right. Point to the keyboard bindings, the sound status, and the separate 60 Hz clock in the code. Explain what the reference-image comparisons and targeted unit tests verified.
-4. **AI-assisted development process.** Show the staged prompts in `ai_log.md`. Walk through the wrong keypad operand in Stage 5 and the overdue timer bug in Stage 9. For each, show what exposed the problem, the code change, and the passing test.
 
 ## Project notes
 

@@ -88,7 +88,7 @@
 - **Deliverables** — Finalized the technical notes, launch and ROM instructions, verification results, Question 3 archive layout, and rubric-based walkthrough outline. Added a reflection draft for the student to revise in their own words.
 - **Verification** — All 32 unit tests passed. The command-line module was exercised with the documented ROM path from the repository and from a temporary copy of the Question 3 layout containing seven Python files, four ROMs, and both notes files. Both Tkinter runs rendered the IBM logo with 230 lit pixels.
 
-## Reflection draft
+## Reflection
 
 Working in stages made the emulator easier to understand and test. Codex was useful for turning a broad goal into individual changes that I could trace, such as loading ROM bytes, moving the program counter, and drawing a sprite. Keeping the CPU separate from Tkinter let the tests step through one instruction and inspect the resulting registers, memory, or pixels. Matching the three test ROM screens to their reference images then checked how those pieces behaved together.
 
