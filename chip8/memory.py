@@ -6,6 +6,7 @@ MEMORY_SIZE = 4096
 PROGRAM_START = 0x200
 MAX_ROM_SIZE = MEMORY_SIZE - PROGRAM_START
 FONT_START = 0x050
+FONT_GLYPH_HEIGHT = 5
 
 # Each glyph has five rows. The high bits of each byte describe the
 # pixels on the left. For example, 0xF0 is 11110000 in binary.
@@ -75,6 +76,16 @@ class Memory:
         """
         self._check_address(address)
         self._data[address] = value
+
+    def write_bytes(self, address: int, values: bytes) -> None:
+        """Write consecutive bytes starting at address.
+
+        Raise IndexError before modifying RAM if the range falls outside it.
+        """
+        if values:
+            self._check_address(address)
+            self._check_address(address + len(values) - 1)
+            self._data[address:address + len(values)] = values
 
     def _check_address(self, address: int) -> None:
         # Python accepts negative indices, but CHIP-8 addresses start at zero.

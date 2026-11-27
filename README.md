@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. Stage 4 runs the IBM logo ROM on a headless 64 × 32 display buffer.
+A Python project for Programming for AI Assignment 2, Question 3. Stage 5 implements the portable original instruction set and runs the IBM logo, Corax+, and Flags ROMs headlessly.
 
 ## Planned project structure
 
@@ -31,6 +31,12 @@ Run the automated tests from the repository root.
 ```powershell
 py -3.13 -m unittest discover -s tests -v
 ```
+
+## Compatibility
+
+- The VIP-style defaults use `VY` as the shift source, clear `VF` after OR, AND, and XOR, advance `I` after `FX55` and `FX65`, and use `V0` as the offset for `BNNN`. Sprite origins wrap into the display and sprites clip at the right and bottom edges. [CHIP-8 compatibility reference](https://chip-8.github.io/extensions/#chip-8)
+- `FX0A` waits for a fresh key press and its release. Draws are immediate. Stage 7 will connect host keyboard events and schedule timer countdown at 60 Hz.
+- The historical `0NNN` native routine call requires an RCA CDP1802 CPU. This virtual machine reports it as unsupported, with `00E0` and `00EE` handled directly as clear and return. [COSMAC VIP instruction manual](https://bitsavers.computerhistory.org/components/rca/cosmac/COSMAC_VIP_Instruction_Manual_1978.pdf)
 
 ## Question 3 submission
 
