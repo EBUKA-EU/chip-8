@@ -62,6 +62,7 @@ class CPUTests(unittest.TestCase):
         cpu.push_return_address(0x202)
         cpu.memory.write_byte(0x050, 0)
         cpu.memory.write_byte(0x200, 0x61)
+        cpu.display.draw_sprite(0, 0, b"\x80")
 
         cpu.reset()
 
@@ -71,6 +72,7 @@ class CPUTests(unittest.TestCase):
         self.assertEqual(cpu.stack_pointer, 0)
         self.assertEqual(cpu.memory.read_byte(0x050), 0xF0)
         self.assertEqual(cpu.memory.read_byte(0x200), 0)
+        self.assertFalse(any(cpu.display.pixels))
 
     def test_stack_order_and_capacity(self) -> None:
         """Pop in reverse order and detect overflow and underflow."""

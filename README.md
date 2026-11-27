@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. Stage 3 adds headless instruction fetching, decoding, and dispatch. The first instruction handlers arrive in Stage 4.
+A Python project for Programming for AI Assignment 2, Question 3. Stage 4 runs the IBM logo ROM on a headless 64 × 32 display buffer.
 
 ## Planned project structure
 

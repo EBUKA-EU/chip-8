@@ -34,3 +34,11 @@
 - **Implementation** — Added a headless `CPU.step()` that reads two bytes, combines them high byte first, extracts the opcode family and operand fields, and dispatches the decoded instruction. The execution hook reports an unsupported opcode until instruction handlers are added in Stage 4.
 - **Design decision** — Advance the PC by two before dispatch so a handler can use that value as a return address or replace it with a jump target. An incomplete fetch or an unsupported opcode leaves the PC at the faulting instruction for debugging.
 - **Verification** — `py -3.13 -m unittest discover -s tests -v` passed all 13 tests. Four new tests check sequential fetches and decoded fields, a simulated handler that changes the PC, unsupported opcodes, and a fetch beyond RAM. The Stage 3 tests exposed no AI implementation errors.
+
+## Stage 4 — Basic CHIP-8 Instructions
+
+- **Major prompt** — Review Stage 3, implement only Stage 4, test it, and stop for approval.
+- **Starting point** — All 13 Stage 3 tests passed again.
+- **Implementation** — Added `00E0` (clear), `1NNN` (jump), `6XNN` (set register), `7XNN` (add immediate), `ANNN` (set I), and `DXYN` (draw). The CPU reads both coordinates before updating `VF`, so either coordinate can come from `VF`. CPU reset also clears the display.
+- **Design decision** — The 64 × 32 buffer uses one byte per pixel. Sprite origins wrap into the display and sprite rows clip at the right and bottom edges. XOR flips pixels selected by the sprite and a lit pixel flipped off sets the collision flag. [CHIP-8 draw behavior](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/#dxyn-display)
+- **Verification** — All 17 unit tests passed. The official IBM logo ROM matched all 2,048 pixels in the upstream screenshot after 20 CPU steps, with 230 lit pixels. Ten additional steps each kept the PC at `0x228` and the image unchanged. The screenshot was downsampled with the installed Pillow package for the one-off comparison. The emulator uses the standard library. [Timendus IBM logo test](https://github.com/Timendus/chip8-test-suite#ibm-logo)

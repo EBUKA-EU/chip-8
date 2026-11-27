@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from .display import Display
 from .memory import PROGRAM_START, Memory
 
 STACK_CAPACITY = 16
@@ -24,13 +25,15 @@ class CPU:
     """Own the registers, program counter, and subroutine stack."""
 
     def __init__(self) -> None:
-        """Create memory and initialize the processor registers and stack."""
+        """Create memory and a display, then initialize processor state."""
         self.memory = Memory()
+        self.display = Display()
         self._reset_state()
 
     def reset(self) -> None:
-        """Restore processor state and clear RAM, reinstalling the font."""
+        """Restore processor state, RAM with its font, and a blank display."""
         self.memory.reset()
+        self.display.clear()
         self._reset_state()
 
     def _reset_state(self) -> None:
@@ -44,9 +47,9 @@ class CPU:
         """Fetch, decode, and dispatch one instruction at the current PC.
 
         Advance the PC by two before dispatch so control-flow instructions
-        can replace it. Raise IndexError if either byte is outside RAM or
-        NotImplementedError if the instruction has no implementation.
-        In either case, leave the PC at the failed instruction.
+        can replace it. An out-of-bounds RAM access raises IndexError.
+        An unsupported instruction raises NotImplementedError. Both
+        errors leave the PC at the failed instruction.
         """
         address = self.program_counter
         high_byte = self.memory.read_byte(address)
@@ -69,15 +72,37 @@ class CPU:
         self.program_counter = address + 2
         try:
             self._execute(instruction)
-        except NotImplementedError:
+        except (IndexError, NotImplementedError):
             self.program_counter = address
             raise
 
     def _execute(self, instruction: DecodedOpcode) -> None:
-        # Stage 4 will add instruction handlers here.
-        raise NotImplementedError(
-            f"Unsupported opcode {instruction.opcode:#06x}"
-        )
+        x, y = instruction.x, instruction.y
+        if instruction.opcode == 0x00E0:
+            self.display.clear()
+        elif instruction.family == 0x1:
+            self.program_counter = instruction.nnn
+        elif instruction.family == 0x6:
+            self.registers[x] = instruction.nn
+        elif instruction.family == 0x7:
+            # Keep only the low eight bits of the sum.
+            self.registers[x] = (self.registers[x] + instruction.nn) & 0xFF
+        elif instruction.family == 0xA:
+            self.index = instruction.nnn
+        elif instruction.family == 0xD:
+            rows = bytes(
+                self.memory.read_byte(self.index + offset)
+                for offset in range(instruction.n)
+            )
+            collision = self.display.draw_sprite(
+                self.registers[x], self.registers[y], rows
+            )
+            # Read both coordinates before writing VF, since X or Y can be F.
+            self.registers[0xF] = int(collision)
+        else:
+            raise NotImplementedError(
+                f"Unsupported opcode {instruction.opcode:#06x}"
+            )
 
     @property
     def stack_pointer(self) -> int:
