@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. Stage 5 implements the portable original instruction set and runs the IBM logo, Corax+, and Flags ROMs headlessly.
+A Python project for Programming for AI Assignment 2, Question 3. Stage 6 runs ROMs in a scaled Tkinter window.
 
 ## Planned project structure
 
@@ -24,7 +24,13 @@ Use Python 3.13 in this Windows workspace. Run the following from the terminal t
 py -3.13 -c "import tkinter; print(tkinter.TkVersion)"
 ```
 
-The planned launch command is `py -3.13 -m chip8.main path\to\program.ch8`. It becomes available once the entry point is implemented.
+From the repository root, launch the emulator with a ROM path. For example, save the IBM logo ROM as `roms/2-ibm-logo.ch8` and run the command below. Close the window to exit. [Timendus IBM logo ROM](https://github.com/Timendus/chip8-test-suite#ibm-logo)
+
+```powershell
+py -3.13 -m chip8.main roms/2-ibm-logo.ch8
+```
+
+The display scales each CHIP-8 pixel to a 10 × 10 square. Tkinter schedules short CPU batches and redraws when the pixel buffer changes.
 
 Run the automated tests from the repository root.
 
