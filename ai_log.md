@@ -9,3 +9,12 @@
 - **Design** — Separate the CPU and machine state from Tkinter. Use `0x200` for the default program start and reserve `0x050` through `0x09F` for the font. Keep the ROM directories local during development.
 - **Environment check** — The default Python 3.15.2 raised an ABI mismatch while importing `_tkinter`. The installed Python 3.13 interpreter imported Tkinter 8.6 successfully. The README uses the explicit Windows launcher command `py -3.13`.
 - **Discussion points** — The PC points to an instruction, while `I` generally points to data. XOR flips only the pixels marked by set sprite bits. Timers measure elapsed time independently of CPU instruction count.
+
+## Stage 1 — Memory and Registers
+
+- **Major prompt** — Review Stage 0, implement and test only the next stage, document the changes, and stop for approval.
+- **Starting point** — Stage 0 documentation was committed and the working tree was clean. Python 3.13 still imported Tkinter 8.6.
+- **Implementation** — Added 4,096 writable bytes of RAM, the built-in font at `0x050` through `0x09F`, sixteen byte registers, the index register, and the program counter starting at `0x200`. CPU reset clears RAM and restores the font and initial CPU state.
+- **Design decision** — The stack holds up to sixteen return addresses. Its pointer is computed from the number of saved addresses so it stays in sync after pushes and pops.
+- **Verification** — `py -3.13 -m unittest discover -s tests -v` passed all five tests. The tests cover the initial memory image, byte access boundaries, initial CPU state, reset, and stack order and limits. The initial run exposed no implementation errors.
+- **Discussion points** — The font is a set of sprite rows stored as bytes. The program counter starts where a ROM will later be loaded. When subroutines are implemented, the stack will save where execution should resume after each call.

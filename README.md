@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. Stage 0 establishes the design and research. Runtime and tests will be added in later stages.
+A Python project for Programming for AI Assignment 2, Question 3. Stage 1 provides memory, the hexadecimal font, and resettable CPU state.
 
 ## Planned project structure
 
@@ -25,6 +25,12 @@ py -3.13 -c "import tkinter; print(tkinter.TkVersion)"
 ```
 
 The planned launch command is `py -3.13 -m chip8.main path\to\program.ch8`. It becomes available once the entry point is implemented.
+
+Run the automated tests from the repository root.
+
+```powershell
+py -3.13 -m unittest discover -s tests -v
+```
 
 ## Question 3 submission
 
