@@ -81,3 +81,17 @@
 - **Review** — Checked component boundaries, opcode and memory error handling, callback lifecycle, test coverage, and Git ignore rules. The working tree started clean and all 31 existing tests passed.
 - **AI-generated timer issue** — When the CPU callback ran before an overdue timer callback, `FX07` could read a stale value and overdue ticks could be applied to counters written later in that same CPU batch. A test with a simulated one-second delay observed `(V1, delay, sound) = (60, 0, 0)` where `(0, 60, 60)` was expected. The CPU and timer callbacks now settle elapsed ticks through the same clock before CPU timer access. The clock records emitted ticks, so the second callback cannot apply them twice.
 - **Verification** — All 32 unit tests passed, including the timer regression. CLI help worked and a missing ROM returned exit code 1. In live Tkinter windows, IBM logo, Corax+, and Flags again matched all 2,048 rendered pixels and stabilized at the expected final addresses. Synthetic W, A, and D input navigated *down8* into gameplay and moved the player left and right. Git confirmed downloaded ROMs and Python caches are ignored.
+
+## Stage 10 — Final Documentation and Submission
+
+- **Major prompt** — Review Stage 9, finish the documentation, verify the launch command and submission layout, and stop for approval.
+- **Deliverables** — Finalized the technical notes, launch and ROM instructions, verification results, Question 3 archive layout, and rubric-based walkthrough outline. Added a reflection draft for the student to revise in their own words.
+- **Verification** — All 32 unit tests passed. The command-line module was exercised with the documented ROM path from the repository and from a temporary copy of the Question 3 layout containing seven Python files, four ROMs, and both notes files. Both Tkinter runs rendered the IBM logo with 230 lit pixels.
+
+## Reflection draft
+
+Working in stages made the emulator easier to understand and test. Codex was useful for turning a broad goal into individual changes that I could trace, such as loading ROM bytes, moving the program counter, and drawing a sprite. Keeping the CPU separate from Tkinter let the tests step through one instruction and inspect the resulting registers, memory, or pixels. Matching the three test ROM screens to their reference images then checked how those pieces behaved together.
+
+The AI struggled with details that are easy to miss when a simple case works. The first keypad skip implementation treated all eight bits of a register as the key number. Testing with `V1 = 0xBA` and key A pressed showed that the original VIP used only the low four bits. The timer bug was a different kind of mistake. If a timer callback was late, the CPU could read an old delay and then write new values that were immediately drained by ticks from the past. Reproducing the problem with a simulated clock made it possible to check the fix without relying on how quickly a window responded.
+
+The project helped me connect the CHIP-8 architecture to specific operations. The PC tells the CPU where to fetch its next two bytes, while `I` can point to sprite data. Drawing the same sprite twice shows what XOR does and why `VF` is useful as a collision flag. My main takeaway about working with AI is to ask for an explanation I can test. A small counterexample can show exactly where an implementation differs from the reference, and a repeatable regression test can keep the fix in place.

@@ -2,7 +2,7 @@
 
 ## Memory and CPU state
 
-The emulator models 4,096 bytes of RAM at addresses `0x000` through `0xFFF`. A standard program starts at `0x200`, immediately above the first 512 bytes that the original COSMAC VIP used for its interpreter. Some historical variants, such as the ETI-660, used a different program start (`0x600`). This project uses `0x200` for standard ROMs. The emulator will put its built-in hexadecimal font at `0x050`. Each digit from 0 through F uses five bytes, one per sprite row, so the 80-byte table ends at `0x09F`. With that layout, the address of glyph A is `0x050 + 5 * 0xA = 0x082`. [1] [2] [3]
+The emulator models 4,096 bytes of RAM at addresses `0x000` through `0xFFF`. A standard program starts at `0x200`, immediately above the first 512 bytes that the original COSMAC VIP used for its interpreter. Some historical variants, such as the ETI-660, used a different program start (`0x600`). This project uses `0x200` for standard ROMs. The emulator puts its built-in hexadecimal font at `0x050`. Each digit from 0 through F uses five bytes, one per sprite row, so the 80-byte table ends at `0x09F`. With that layout, the address of glyph A is `0x050 + 5 * 0xA = 0x082`. [1] [2] [3]
 
 The sixteen 8-bit registers `V0` through `VF` each hold values from 0 to 255. Programs use them for values like coordinates, key numbers, and counters. Some instructions also write a flag into `VF`. For example, `8XY4` stores the low eight bits of the sum in `VX` and sets `VF` to 1 if the sum exceeded 255. Adding 250 and 10 leaves 4 in the result register and sets the carry flag. A sprite draw uses `VF` to report a collision. [1] [2]
 
@@ -10,11 +10,11 @@ The index register `I` holds an address. For example, it points to the first byt
 
 ## Timers, display, and keypad
 
-The delay and sound timers each hold an 8-bit value. Each timer decrements by one at 60 Hz while it is positive and stops at zero. Programs can use the delay timer to measure time and the sound timer to request a tone. The emulator will show a sound indicator while the sound timer is positive. A value of 60 lasts about one second, regardless of how many instructions the CPU executes in that time. [1] [2]
+The delay and sound timers each hold an 8-bit value. Each timer decrements by one at 60 Hz while it is positive and stops at zero. Programs can use the delay timer to measure time and the sound timer to request a tone. The emulator shows a sound indicator while the sound timer is positive. A value of 60 lasts about one second, regardless of how many instructions the CPU executes in that time. [1] [2]
 
 The display is a 64 × 32 grid of monochrome pixels. `DXYN` reads `N` sprite rows from memory starting at `I` and draws them at coordinates stored in `VX` and `VY`. Each byte encodes eight horizontal pixels, with the most significant bit on the left. XOR leaves a screen pixel alone when the sprite bit is 0 and flips it when the sprite bit is 1. If any lit pixel is flipped off, the instruction sets `VF` to 1. Otherwise it sets `VF` to 0. Drawing the same sprite twice at the same position restores the affected pixels to their earlier values. [1] [2]
 
-The keypad represents hexadecimal values 0 through F. An instruction can check whether a given key is down or wait for input and save a key value in a register. The planned keyboard mapping preserves the four-by-four layout.
+The keypad represents hexadecimal values 0 through F. An instruction can check whether a given key is down or wait for input and save a key value in a register. The keyboard mapping preserves the four-by-four layout.
 
 ```text
 CHIP-8 keypad    Computer keyboard
@@ -38,7 +38,7 @@ A 0 B F          Z X C V
 | `X` | Second digit, `(opcode & 0x0F00) >> 8` | Register number |
 | `Y` | Third digit, `(opcode & 0x00F0) >> 4` | Register number |
 
-The IBM logo test exercises basic instruction execution and drawing. Corax+ checks a broader set of instructions, and the Flags test checks arithmetic flags and register interactions. Their documented outputs will be used to verify the emulator as it develops. [4]
+The IBM logo test exercises basic instruction execution and drawing. Corax+ checks a broader set of instructions, and the Flags test checks arithmetic flags and register interactions. All three rendered outputs matched the reference screenshots in the final emulator review. [4]
 
 ## References
 
