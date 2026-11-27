@@ -49,6 +49,13 @@ class CPU:
         self.sound_timer = 0
         self._stack: list[int] = []
 
+    def tick_timers(self, ticks: int) -> None:
+        """Subtract elapsed 60 Hz ticks from both timers, stopping at zero."""
+        if ticks < 0:
+            raise ValueError("Elapsed timer ticks cannot be negative")
+        self.delay_timer = max(0, self.delay_timer - ticks)
+        self.sound_timer = max(0, self.sound_timer - ticks)
+
     def step(self) -> None:
         """Fetch, decode, and dispatch one instruction at the current PC.
 

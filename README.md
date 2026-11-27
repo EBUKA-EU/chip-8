@@ -1,6 +1,6 @@
 # CHIP-8 Emulator
 
-A Python project for Programming for AI Assignment 2, Question 3. Stage 6 runs ROMs in a scaled Tkinter window.
+A Python project for Programming for AI Assignment 2, Question 3. Stage 7 runs ROMs in a scaled Tkinter window with keyboard controls and 60 Hz timers.
 
 ## Planned project structure
 
@@ -32,6 +32,20 @@ py -3.13 -m chip8.main roms/2-ibm-logo.ch8
 
 The display scales each CHIP-8 pixel to a 10 × 10 square. Tkinter schedules short CPU batches and redraws when the pixel buffer changes.
 
+## Controls and sound
+
+With the emulator window focused, use the computer keys on the left to send the CHIP-8 keys on the right.
+
+```text
+Computer keyboard    CHIP-8 keypad
+1 2 3 4              1 2 3 C
+Q W E R              4 5 6 D
+A S D F              7 8 9 E
+Z X C V              A 0 B F
+```
+
+The status below the display reads `Sound: on` while the sound timer is positive. Both timers count down at 60 Hz independently of CPU batches, including while an instruction waits for a key.
+
 Run the automated tests from the repository root.
 
 ```powershell
@@ -41,7 +55,7 @@ py -3.13 -m unittest discover -s tests -v
 ## Compatibility
 
 - The VIP-style defaults use `VY` as the shift source, clear `VF` after OR, AND, and XOR, advance `I` after `FX55` and `FX65`, and use `V0` as the offset for `BNNN`. Sprite origins wrap into the display and sprites clip at the right and bottom edges. [CHIP-8 compatibility reference](https://chip-8.github.io/extensions/#chip-8)
-- `FX0A` waits for a fresh key press and its release. Draws are immediate. Stage 7 will connect host keyboard events and schedule timer countdown at 60 Hz.
+- `FX0A` waits for a fresh key press and its release. Draws are immediate.
 - The historical `0NNN` native routine call requires an RCA CDP1802 CPU. This virtual machine reports it as unsupported, with `00E0` and `00EE` handled directly as clear and return. [COSMAC VIP instruction manual](https://bitsavers.computerhistory.org/components/rca/cosmac/COSMAC_VIP_Instruction_Manual_1978.pdf)
 
 ## Question 3 submission

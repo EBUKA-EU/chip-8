@@ -58,3 +58,11 @@
 - **Starting point** — Reviewed the CPU and display interfaces, confirmed the Stage 5 ROMs were available locally, and reran all 29 tests successfully.
 - **Implementation** — Added a command-line ROM argument and a Tkinter window that renders the 64 × 32 pixel buffer at 10× scale. The window retains both Tk images, compares snapshots before rendering, and schedules batches of eight CPU instructions through `after()` with a 16 ms delay between batches. Tk can process window events between callbacks.
 - **Verification** — All 29 unit tests passed. The command-line help displayed the ROM argument and a missing file returned exit code 1 with its path. A live GUI smoke test confirmed the 640 × 320 window, checked the corners of all 2,048 rendered pixel blocks against the upstream IBM logo screenshot, and observed three independently scheduled callbacks while the CPU loop ran. [Timendus IBM logo test](https://github.com/Timendus/chip8-test-suite#ibm-logo)
+
+## Stage 7 — Keyboard and Timers
+
+- **Major prompt** — Review Stage 6, implement the next stage only, verify it, and stop for approval.
+- **Starting point** — Reviewed the Tkinter event loop and key handling in the CPU core. All 29 Stage 6 tests passed again.
+- **Implementation** — Bound Tk key presses and releases to the 16-key layout. Losing focus clears the keypad state so a key released in another window cannot remain stuck. The on-screen label follows the sound timer.
+- **Design decision** — A separate Tk callback polls a monotonic clock. The clock computes whole 60 Hz ticks from elapsed nanoseconds and returns the ticks that have not yet been applied. Delayed callbacks can apply several ticks together, and both counters stop at zero.
+- **Verification** — All 31 unit tests passed. A live Tk smoke test ran a short instruction sequence that initialized both timers and waited in `FX0A`. Synthetic key events confirmed that pressing X held key 0, releasing it resumed execution, and focus loss cleared a held key. Both timers counted down during the key wait and the sound label switched from on to off at expiry.

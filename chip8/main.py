@@ -4,24 +4,36 @@
 import argparse
 import sys
 import tkinter as tk
+from time import monotonic_ns
 
 from .cpu import CPU
 from .display import DISPLAY_HEIGHT, DISPLAY_WIDTH
+from .timers import TimerClock
 
 PIXEL_SCALE = 10
 UPDATE_INTERVAL_MS = 16
 INSTRUCTIONS_PER_UPDATE = 8
+TIMER_POLL_MS = 8
+
+KEY_MAP = {
+    "1": 0x1, "2": 0x2, "3": 0x3, "4": 0xC,
+    "q": 0x4, "w": 0x5, "e": 0x6, "r": 0xD,
+    "a": 0x7, "s": 0x8, "d": 0x9, "f": 0xE,
+    "z": 0xA, "x": 0x0, "c": 0xB, "v": 0xF,
+}
 
 
 class EmulatorWindow:
     """Run short CPU batches and display their output in Tkinter."""
 
     def __init__(self, root: tk.Tk, cpu: CPU) -> None:
-        """Set up the display on root and schedule the first CPU batch."""
+        """Set up the display, keyboard bindings, and update callbacks."""
         self._root = root
         self._cpu = cpu
         self._exit_code = 0
         self._last_pixels: bytes | None = None
+        self._timer_clock = TimerClock(monotonic_ns())
+        self._sound_active = False
         self._source_image = tk.PhotoImage(
             master=root, width=DISPLAY_WIDTH, height=DISPLAY_HEIGHT
         )
@@ -33,7 +45,13 @@ class EmulatorWindow:
         root.title("CHIP-8 Emulator")
         root.resizable(False, False)
         tk.Label(root, image=self._image, borderwidth=0).pack()
+        self._sound_label = tk.Label(root, text="Sound: off")
+        self._sound_label.pack()
+        root.bind("<KeyPress>", self._on_key_press)
+        root.bind("<KeyRelease>", self._on_key_release)
+        root.bind("<FocusOut>", self._on_focus_out)
         self._render()
+        root.after(0, self._update_timers)
         root.after(0, self._update)
 
     def run(self) -> int:
@@ -50,12 +68,43 @@ class EmulatorWindow:
             address = self._cpu.program_counter
             print(f"Emulation stopped at {address:#05x}: {error}", file=sys.stderr)
             self._root.title("CHIP-8 Emulator (stopped)")
+            self._show_sound(False)
             self._render()
             return
 
         self._render()
+        self._show_sound(self._cpu.sound_timer > 0)
         # Yield to Tk between batches so window events can be processed.
         self._root.after(UPDATE_INTERVAL_MS, self._update)
+
+    def _update_timers(self) -> None:
+        if self._exit_code:
+            return
+        self._cpu.tick_timers(self._timer_clock.ticks_due(monotonic_ns()))
+        self._show_sound(self._cpu.sound_timer > 0)
+        self._root.after(TIMER_POLL_MS, self._update_timers)
+
+    def _show_sound(self, active: bool) -> None:
+        if active != self._sound_active:
+            self._sound_active = active
+            self._sound_label.configure(
+                text="Sound: on" if active else "Sound: off"
+            )
+
+    def _on_key_press(self, event: tk.Event) -> None:
+        self._set_key(event, True)
+
+    def _on_key_release(self, event: tk.Event) -> None:
+        self._set_key(event, False)
+
+    def _set_key(self, event: tk.Event, pressed: bool) -> None:
+        key = KEY_MAP.get(event.keysym.lower())
+        if key is not None:
+            self._cpu.keypad.set_key(key, pressed)
+
+    def _on_focus_out(self, _event: tk.Event) -> None:
+        # A release can occur while another window receives keyboard events.
+        self._cpu.keypad.reset()
 
     def _render(self) -> None:
         pixels = self._cpu.display.pixels
