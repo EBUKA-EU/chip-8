@@ -1,5 +1,4 @@
-# Run from the repository root: py -3.13 -m chip8.main roms/2-ibm-logo.ch8
-# Run from the extracted ZIP root: py -3.13 -m chip8.main chip8/roms/2-ibm-logo.ch8
+# Run from the repository root: python -m chip8.main roms/down8.ch8
 """Load a CHIP-8 ROM and display it in a Tkinter window."""
 
 import argparse
