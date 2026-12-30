@@ -35,6 +35,8 @@ class EmulatorWindow:
         self._last_pixels: bytes | None = None
         self._timer_clock = TimerClock(monotonic_ns())
         self._sound_active = False
+        # Map each held host keycode to the CHIP-8 key it pressed.
+        self._held_keys: dict[int, int] = {}
         self._source_image = tk.PhotoImage(
             master=root, width=DISPLAY_WIDTH, height=DISPLAY_HEIGHT
         )
@@ -113,18 +115,21 @@ class EmulatorWindow:
             )
 
     def _on_key_press(self, event: tk.Event) -> None:
-        self._set_key(event, True)
-
-    def _on_key_release(self, event: tk.Event) -> None:
-        self._set_key(event, False)
-
-    def _set_key(self, event: tk.Event, pressed: bool) -> None:
         key = KEY_MAP.get(event.keysym.lower())
         if key is not None:
-            self._cpu.keypad.set_key(key, pressed)
+            self._held_keys[event.keycode] = key
+            self._cpu.keypad.set_key(key, True)
+
+    def _on_key_release(self, event: tk.Event) -> None:
+        # Shift can change the keysym before release ("1" becomes "exclam"),
+        # but the keycode still identifies the same physical key.
+        key = self._held_keys.pop(event.keycode, None)
+        if key is not None:
+            self._cpu.keypad.set_key(key, False)
 
     def _on_focus_out(self, _event: tk.Event) -> None:
         # A release can occur while another window receives keyboard events.
+        self._held_keys.clear()
         self._cpu.keypad.reset()
 
     def _render(self) -> None:
