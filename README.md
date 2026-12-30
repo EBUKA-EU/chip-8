@@ -93,7 +93,7 @@ The emulator has also been checked against these public ROMs:
 
 ## Use of AI
 
-This emulator was built with AI assistance. OpenAI Codex wrote the emulator in stages that I directed and approved. Claude Code later helped with a keyboard fix, more tests, the GitHub Actions workflow, and this README.
+This emulator was built with AI assistance. OpenAI Codex wrote the emulator in stages that I directed and approved. Claude Code later helped with a keyboard fix, more tests and the GitHub Actions workflow.
 
 ## Credits
 
